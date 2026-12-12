@@ -1,0 +1,14 @@
+.git
+.gitignore
+venv
+.venv
+__pycache__
+*.pyc
+data/*.shm
+data/*.wal
+data/*.lock
+backups
+backend/.env
+.env
+*.log
+.DS_Store

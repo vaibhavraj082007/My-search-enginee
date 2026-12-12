@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f2ec">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="8search">
+  <title>8search</title>
+  <meta name="description" content="8search is an answer-first search engine with quick answers, real news, and a live globe.">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="search" type="application/opensearchdescription+xml" title="8search" href="/opensearch.xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=20261118-33">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+</head>
+<body class="landing-page">
+  <div id="bgFixedLayer" class="bg-fixed-layer" aria-hidden="true"></div>
+  <div id="bgFixedOverlay" class="bg-fixed-overlay" aria-hidden="true"></div>
+  <!-- Top Bar -->
+  <header class="top-bar">
+    <div class="top-bar-left">
+      <span id="topDate" class="top-date" aria-label="Current date in India"></span>
+      <a href="/" class="top-bar-logo"><span class="logo-8">8</span>search</a>
+      <button type="button" id="bgToggleBtn" class="bg-toggle-btn" aria-label="Customize wallpaper" title="Customize wallpaper">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+          <circle cx="8.5" cy="8.5" r="1.5"></circle>
+          <polyline points="21 15 16 10 5 21"></polyline>
+        </svg>
+        <span class="bg-toggle-label">Wallpaper</span>
+      </button>
+    </div>
+    <div class="top-bar-right">
+      <button type="button" id="homeInstallBtn" class="download-app-btn" aria-describedby="homeInstallDesc">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        <span class="download-btn-label"><span class="dl-full">Download </span>App</span>
+      </button>
+      <span id="homeInstallDesc" class="visually-hidden">Download the 8search app for this device</span>
+      <div id="userArea">
+        <a href="/login" class="sign-in-link">Sign in</a>
+      </div>
+      <span id="istClock" class="ist-clock" aria-label="Current Indian Standard Time"></span>
+    </div>
+  </header>
+
+  <!-- Main Search Section -->
+  <main id="searchSection" class="search-section">
+    <h1 class="main-logo"><span class="logo-8">8</span><span class="logo-text">search</span></h1>
+
+    <!-- Landing tagline: edit this single line to change the message. -->
+    <p id="landingTagline" class="landing-tagline">Search ranked by what people actually click.</p>
+
+    <form id="searchForm" class="search-form" autocomplete="off">
+      <div class="search-bar">
+        <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+
+        <input type="text" id="searchInput" class="search-input"
+               placeholder="Search anything or type a calculation…"
+               aria-label="Search" autofocus
+               role="combobox" aria-autocomplete="list"
+               aria-controls="suggestions" aria-expanded="false"
+               autocomplete="off" spellcheck="false">
+
+        <kbd class="search-slash" aria-hidden="true">/</kbd>
+
+        <button type="button" id="voiceSearchBtn" class="search-mic-btn" aria-label="Search by voice" title="Search by voice">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+            <line x1="12" y1="19" x2="12" y2="23"></line>
+            <line x1="8" y1="23" x2="16" y2="23"></line>
+          </svg>
+        </button>
+
+        <button type="button" id="cameraSearchBtn" class="search-camera-btn" aria-label="Search with the camera" title="Search with the camera">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"></path>
+            <circle cx="12" cy="13" r="3.4"></circle>
+          </svg>
+        </button>
+
+        <button type="submit" class="search-submit" aria-label="Search" title="Search">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="19" x2="12" y2="5"></line>
+            <polyline points="5 12 12 5 19 12"></polyline>
+          </svg>
+        </button>
+
+        <div id="suggestions" class="suggestions hidden" role="listbox"
+             aria-label="Search suggestions"></div>
+      </div>
+
+      <!-- Search modes -->
+      <div class="search-tabs" role="tablist" aria-label="Search mode">
+        <button type="button" class="search-tab active" role="tab"
+                aria-selected="true" data-mode="web">Web</button>
+        <button type="button" class="search-tab" role="tab"
+                aria-selected="false" data-mode="ai">AI Answer</button>
+        <button type="button" class="search-tab" role="tab"
+                aria-selected="false" data-mode="images">Images</button>
+        <button type="button" class="search-tab" role="tab"
+                aria-selected="false" data-mode="code">Code</button>
+      </div>
+
+      <div class="search-buttons visually-hidden">
+        <button type="submit" class="search-btn">Search the web</button>
+        <button type="button" id="luckyBtn" class="search-btn">I'm Feeling Lucky</button>
+      </div>
+    </form>
+
+    <!-- Shortcut apps -->
+    <nav class="shortcut-row" id="shortcutRow" aria-label="Quick shortcuts">
+      <button type="button" class="shortcut" data-shortcut="youtube" aria-label="Search YouTube">
+        <span class="shortcut-icon shortcut-icon-youtube">
+          <svg viewBox="0 0 24 24" width="25" height="25" aria-hidden="true">
+            <rect x="2" y="5" width="20" height="14" rx="4.4" fill="currentColor"></rect>
+            <path d="M10 9.2v5.6l5-2.8z" fill="#fff"></path>
+          </svg>
+        </span>
+        <span class="shortcut-label">YouTube</span>
+      </button>
+
+      <button type="button" class="shortcut" data-shortcut="github" aria-label="Search GitHub">
+        <span class="shortcut-icon shortcut-icon-github">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
+            <path d="M12 .5C5.73.5.75 5.48.75 11.75c0 4.94 3.2 9.13 7.65 10.61.56.1.77-.24.77-.54v-1.9c-3.12.68-3.78-1.5-3.78-1.5-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.25-5.11-5.55 0-1.23.44-2.23 1.16-3.02-.12-.28-.5-1.43.11-2.98 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.55.23 2.7.11 2.98.72.79 1.16 1.79 1.16 3.02 0 4.31-2.62 5.27-5.12 5.54.4.35.76 1.04.76 2.1v3.12c0 .3.2.65.78.54a11.26 11.26 0 0 0 7.64-10.61C23.25 5.48 18.27.5 12 .5Z"></path>
+          </svg>
+        </span>
+        <span class="shortcut-label">GitHub</span>
+      </button>
+
+      <button type="button" class="shortcut" data-shortcut="wikipedia" aria-label="Search Wikipedia">
+        <span class="shortcut-icon shortcut-icon-wikipedia">
+          <span class="shortcut-glyph" aria-hidden="true"></span>
+        </span>
+        <span class="shortcut-label">Wikipedia</span>
+      </button>
+
+      <button type="button" class="shortcut" data-shortcut="news" aria-label="Search the news">
+        <span class="shortcut-icon shortcut-icon-news">
+          <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 4h12v15H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"></path>
+            <path d="M17 8h2a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5"></path>
+            <path d="M7 8h6M7 12h6M7 16h3"></path>
+          </svg>
+        </span>
+        <span class="shortcut-label">News</span>
+      </button>
+
+      <button type="button" class="shortcut" data-shortcut="maps" aria-label="Open maps">
+        <span class="shortcut-icon shortcut-icon-maps">
+          <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 10c0 5.2-8 11-8 11S4 15.2 4 10a8 8 0 1 1 16 0z"></path>
+            <circle cx="12" cy="10" r="2.6"></circle>
+          </svg>
+        </span>
+        <span class="shortcut-label">Maps</span>
+      </button>
+
+      <button type="button" class="shortcut" data-shortcut="weather" aria-label="Show weather">
+        <span class="shortcut-icon shortcut-icon-weather">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="8.2" cy="8.2" r="3.1"></circle>
+            <path d="M8.2 1.8v1.4M8.2 13.2v1.4M1.8 8.2h1.4M13.2 8.2h1.4M3.7 3.7l1 1M11.7 11.7l1 1M12.7 3.7l-1 1M4.7 11.7l-1 1"></path>
+            <path d="M8.5 19h9a3 3 0 0 0 .2-6 4.4 4.4 0 0 0-8.4-1.2A3.6 3.6 0 0 0 8.5 19z"></path>
+          </svg>
+        </span>
+        <span class="shortcut-label">Weather</span>
+      </button>
+
+      <button type="button" class="shortcut shortcut-add" id="addShortcutBtn" aria-label="Add New shortcut">
+        <span class="shortcut-icon shortcut-icon-add">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14"></path>
+          </svg>
+        </span>
+        <span class="shortcut-label">Add New</span>
+      </button>
+    </nav>
+
+    <div id="engineBanner" class="engine-banner hidden" role="note">
+      <p><strong>Make 8search your default.</strong> Search the web straight from your address bar.
+        <a href="/set-default">Set it up</a></p>
+      <button type="button" id="engineBannerClose" class="engine-banner-close" aria-label="Dismiss search-engine hint">&times;</button>
+    </div>
+  </main>
+
+  <!-- Peek of the next section, so the landing page invites scrolling -->
+  <div id="trendingPeek" class="trending-peek">
+    <a href="#trendingNews" class="trending-peek-link" id="trendingPeekLink">
+      <span>Trending news</span>
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m6 9 6 6 6-6"></path>
+      </svg>
+    </a>
+  </div>
+
+  <!-- Globe / Map Section (revealed from the Maps shortcut) -->
+  <section id="globeSection" class="globe-section hidden">
+    <div class="globe-head">
+      <div>
+        <p class="globe-kicker">Explore the world</p>
+        <h2 class="globe-title">Live globe</h2>
+      </div>
+      <button type="button" id="closeGlobeBtn" class="globe-close" aria-label="Close map">&times;</button>
+    </div>
+    <div class="globe-controls">
+      <button id="btnGlobeFlat" class="globe-ctrl-btn" title="Toggle Globe / Flat">Globe / Flat</button>
+      <button id="btnMapSat" class="globe-ctrl-btn" title="Toggle Map / Satellite">Map / Satellite</button>
+      <button id="btnEarthquakes" class="globe-ctrl-btn" title="Toggle Earthquakes">Earthquakes</button>
+    </div>
+    <div id="map" class="map-container"></div>
+  </section>
+
+  <!-- Trending News (real publisher feeds, refreshed server-side) -->
+  <section id="trendingNews" class="trending-news" aria-labelledby="trendingNewsTitle">
+    <div class="tn-inner">
+      <header class="tn-head">
+        <div>
+          <p class="tn-kicker">From real publishers</p>
+          <h2 id="trendingNewsTitle" class="tn-title">Trending news</h2>
+        </div>
+        <p id="tnUpdated" class="tn-updated" aria-live="polite">Loading stories…</p>
+      </header>
+
+      <div id="tnChips" class="tn-chips" role="tablist" aria-label="News categories">
+        <button type="button" class="tn-chip active" role="tab" aria-selected="true" data-category="all">Top news</button>
+        <button type="button" class="tn-chip" role="tab" aria-selected="false" data-category="india">India</button>
+        <button type="button" class="tn-chip" role="tab" aria-selected="false" data-category="world">World</button>
+        <button type="button" class="tn-chip" role="tab" aria-selected="false" data-category="technology">Technology</button>
+        <button type="button" class="tn-chip" role="tab" aria-selected="false" data-category="business">Business</button>
+        <button type="button" class="tn-chip" role="tab" aria-selected="false" data-category="science">Science</button>
+        <button type="button" class="tn-chip" role="tab" aria-selected="false" data-category="sports">Sports</button>
+      </div>
+
+      <div id="tnList" class="tn-list" aria-busy="true"></div>
+      <p id="tnStatus" class="tn-status" role="status" aria-live="polite"></p>
+      <p class="tn-attribution">Headlines and summaries are from the linked publishers.</p>
+    </div>
+  </section>
+
+  <!-- Trending News detail modal -->
+  <div id="tnModal" class="tn-modal hidden" role="dialog" aria-modal="true"
+       aria-labelledby="tnModalTitle">
+    <div class="tn-modal-backdrop" id="tnModalBackdrop"></div>
+    <div class="tn-modal-card" role="document">
+      <button type="button" id="tnModalClose" class="tn-modal-close" aria-label="Close story">&times;</button>
+      <div id="tnModalMedia" class="tn-modal-media"></div>
+      <div class="tn-modal-body">
+        <div id="tnModalMeta" class="tn-modal-meta"></div>
+        <h2 id="tnModalTitle" class="tn-modal-title"></h2>
+        <p id="tnModalSummary" class="tn-modal-summary"></p>
+        <div class="tn-modal-foot">
+          <a id="tnModalLink" class="tn-modal-link" target="_blank" rel="noopener noreferrer"></a>
+          <button type="button" id="tnModalDone" class="tn-modal-done">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="tnToast" class="tn-toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Search Results -->
+  <section id="resultsSection" class="results-section hidden">
+    <div id="resultsContainer" class="results-container"></div>
+    <div id="pagination" class="pagination" role="navigation" aria-label="Search result pages"></div>
+  </section>
+
+  <!-- Feedback -->
+  <section id="feedbackSection" class="feedback-section" aria-labelledby="feedbackTitle">
+    <div class="feedback-card">
+      <p class="feedback-kicker">We're listening</p>
+      <h2 id="feedbackTitle" class="feedback-title">Share your feedback</h2>
+      <p class="feedback-copy">
+        Found a bug, have an idea, or just want to say hello? Send us a note — it goes straight to our inbox.
+      </p>
+
+      <form id="feedbackForm" class="feedback-form" novalidate>
+        <div class="feedback-row">
+          <div class="feedback-field">
+            <label class="feedback-label" for="feedbackName">Name <em>(optional)</em></label>
+            <input class="feedback-input" type="text" id="feedbackName" name="name"
+                   maxlength="100" autocomplete="name" placeholder="Your name">
+          </div>
+          <div class="feedback-field">
+            <label class="feedback-label" for="feedbackEmail">Email <em>(optional)</em></label>
+            <input class="feedback-input" type="email" id="feedbackEmail" name="email"
+                   maxlength="254" autocomplete="email" placeholder="you@example.com">
+          </div>
+        </div>
+
+        <div class="feedback-field">
+          <label class="feedback-label" for="feedbackMessage">Message</label>
+          <textarea class="feedback-input feedback-textarea" id="feedbackMessage" name="message"
+                    rows="4" maxlength="4000" required
+                    placeholder="Tell us what's on your mind…"></textarea>
+        </div>
+
+        <div class="feedback-actions">
+          <button type="submit" id="feedbackSubmit" class="feedback-submit">Send feedback</button>
+          <p id="feedbackStatus" class="feedback-status" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <nav class="footer-links" aria-label="Site information">
+      <a class="footer-link" href="/about">About</a>
+      <span class="footer-dot" aria-hidden="true">·</span>
+      <a class="footer-link" href="/privacy">Privacy</a>
+      <span class="footer-dot" aria-hidden="true">·</span>
+      <a class="footer-link" href="/terms">Terms</a>
+      <span class="footer-dot" aria-hidden="true">·</span>
+      <a class="footer-link footer-default-link" href="/set-default">Set 8search as default</a>
+      <span class="footer-dot" aria-hidden="true">·</span>
+      <a class="footer-link" href="/install">Get the app</a>
+    </nav>
+    <p class="footer-note">© 2026 8search</p>
+  </footer>
+
+  <!-- Weather Panel -->
+  <aside id="weatherPanel" class="weather-panel hidden">
+    <button id="weatherClose" class="weather-close" aria-label="Close weather panel">&times;</button>
+    <div id="weatherContent" class="weather-content">
+      <div class="weather-loading">Loading weather…</div>
+    </div>
+  </aside>
+
+  <!-- Login Prompt Banner -->
+  <div id="loginBanner" class="login-banner hidden">
+    <p>You've used your free searches. <a href="/login" class="banner-link">Sign in</a> for unlimited searching!</p>
+    <button id="bannerDismiss" class="banner-dismiss" aria-label="Dismiss sign-in banner">&times;</button>
+  </div>
+
+  <!-- Sign-in prompt shown to guests on first visit -->
+  <div id="signinPrompt" class="signin-prompt hidden" role="dialog" aria-modal="true" aria-labelledby="signinPromptTitle">
+    <div class="signin-backdrop" id="signinBackdrop"></div>
+    <div class="signin-card" role="document">
+      <button type="button" class="signin-close" id="signinClose" aria-label="Close sign-in prompt">&times;</button>
+
+      <div class="signin-mark" aria-hidden="true"><span class="logo-8">8</span>search</div>
+      <h2 id="signinPromptTitle" class="signin-title">Sign in to 8search</h2>
+      <p class="signin-copy">Unlock unlimited searches, keep your history, and get answers faster.</p>
+
+      <a href="/login" class="signin-continue" id="signinContinue">Continue with email</a>
+      <p class="signin-switch">New to 8search? <a href="/signup" id="signinSignup">Create an account</a></p>
+      <p class="signin-note">Free forever. No credit card required.</p>
+    </div>
+  </div>
+
+  <!-- Footer information dialog -->
+  <dialog id="infoDialog" class="info-dialog" aria-labelledby="infoTitle">
+    <button type="button" class="info-close" id="infoClose" aria-label="Close">&times;</button>
+    <h2 id="infoTitle" class="info-title"></h2>
+    <div id="infoBody" class="info-body"></div>
+  </dialog>
+
+  <!-- Private per-account search history -->
+  <dialog id="historyDialog" class="history-dialog" aria-labelledby="historyTitle" aria-describedby="historySummary">
+    <button type="button" class="history-close" id="historyClose" aria-label="Close search history">&times;</button>
+    <p class="history-eyebrow">Your account</p>
+    <h2 id="historyTitle" class="history-title">Search history</h2>
+    <p id="historySummary" class="history-summary">Only you can see this. Searches are saved when you are signed in.</p>
+
+    <div id="historyList" class="history-list" role="group" aria-label="Your searches"></div>
+    <p id="historyEmpty" class="history-empty hidden">No searches yet. Your searches will appear here after you search while signed in.</p>
+
+    <div class="history-footer" id="historyFooter">
+      <button type="button" id="historyLoadMore" class="history-load-more hidden">Load more</button>
+      <button type="button" id="historyClear" class="history-clear">Clear history</button>
+    </div>
+
+    <div id="historyConfirm" class="history-confirm hidden" role="group" aria-label="Confirm clearing search history">
+      <p>Delete your entire search history?</p>
+      <div class="history-confirm-actions">
+        <button type="button" id="historyClearConfirm" class="history-danger">Delete all</button>
+        <button type="button" id="historyClearCancel" class="history-cancel">Keep it</button>
+      </div>
+    </div>
+
+    <p id="historyStatus" class="visually-hidden" role="status" aria-live="polite"></p>
+  </dialog>
+
+  <!-- Wallpaper Customization Dialog -->
+  <dialog id="bgDialog" class="bg-dialog" aria-labelledby="bgDialogTitle">
+    <button type="button" class="bg-dialog-close" id="bgDialogClose" aria-label="Close wallpaper settings">&times;</button>
+    <div class="bg-dialog-head">
+      <h2 id="bgDialogTitle" class="bg-dialog-title">Customize Wallpaper</h2>
+      <p class="bg-dialog-subtitle">Choose from 20+ wallpapers or upload your own photo.</p>
+    </div>
+
+    <!-- Genre filter chips -->
+    <div class="bg-genre-chips" id="bgGenreChips" role="tablist" aria-label="Wallpaper categories">
+      <button type="button" class="bg-genre-chip active" data-genre="all">All (20)</button>
+      <button type="button" class="bg-genre-chip" data-genre="nature">Nature</button>
+      <button type="button" class="bg-genre-chip" data-genre="space">Space</button>
+      <button type="button" class="bg-genre-chip" data-genre="city">City</button>
+      <button type="button" class="bg-genre-chip" data-genre="abstract">Abstract</button>
+      <button type="button" class="bg-genre-chip" data-genre="art">Art</button>
+    </div>
+
+    <div class="bg-presets-grid" id="bgPresetsGrid">
+      <button type="button" class="bg-preset-card" data-bg="default" data-genre="all" aria-label="Classic 8search background">
+        <div class="bg-preset-thumb bg-thumb-default"></div>
+        <span>Classic</span>
+      </button>
+      <!-- Nature -->
+      <button type="button" class="bg-preset-card" data-bg="aurora" data-genre="nature" aria-label="Aurora Northern Lights">
+        <div class="bg-preset-thumb" style="background-image: url('https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=300&q=70');"></div>
+        <span>Aurora</span>
+      </button>
+      <button type="button" class="bg-preset-card" data-bg="alpine" data-genre="nature" aria-label="Alpine Mountain Peaks">
+        <div class="bg-preset-thumb" style="background-image: url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=300&q=70');"></div>
+        <span>Alpine</span>
+      </button>
+      <button type="button" class="bg-preset-card" data-bg="forest" data-genre="nature" aria-label="Misty Pines Forest">
+        <div class="bg-preset-thumb" style="background-image: url('https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=300&q=70');"></div>
+        <span>Forest</span>
+      </button>
+      <button type="button" class="bg-preset-card" data-bg="ocean" data-genre="nature" aria-label="Sunset Ocean Beach">
+        <div class="bg-preset-thumb" style="background-image: url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=300&q=70');"></div>
+        <span>Ocean</span>
+      </button>
+      <button type="button" class="bg-preset-card" data-bg="autumn" data-genre="nature" aria-label="Autumn Reflections">
+        <div class="bg-preset-thumb" style="background-image: url('https://images.unsplash.com/photo-1476820865390-c52aeebb9891?auto=format&fit=crop&w=300&q=70');"></div>
+        <span>Autumn</span>
+      </button>
+      <button type="button" class="bg-preset-card" data-bg="desert" data-genre="nature" aria-label="Sahara Dunes Sunset">
+        <div class="bg-preset-thumb" style="background-image: url('https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=300&q=70');"></div>
+        <span>Dunes</span>
+      </button>
+      <button type="button" class="bg-preset-card" data-bg="waterfall" data-genre="nature" aria-label="Iceland Waterfall">
+        <div class="bg-preset-thumb" style="background-image: url('https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?auto=format&fit=crop&w=300&q=70');"></div>
+        <span>Waterfall</span>
+      </button>
+
+      <!-- Space -->
+      <button type="button" class="bg-preset-card" data-bg="galaxy" data-genre="space" aria-label="Deep Andromeda Galaxy">
+        <div class="bg-preset-thumb" style="background-image: url('https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?auto=format&fit=crop&w=300&q=70');"></div>
+        <span>Galaxy</span>
+      </button>
+      <button type="button" class="bg-preset-card" data-bg="moon" data-genre="space" aria-label="Earth and Moon Orbit">
+        <div class="bg-preset-thumb" style="background-image: url('https://images.unsplash.com/photo-1614728894747-a83421e2b9c9?auto=format&fit=crop&w=300&q=70');"></div>
+        <span>Moon</span>
+      </button>
+      <button type="button" class="bg-preset-card" data-bg="nebula" data-genre="space" aria-label="Glowing Cosmic Nebula">
+        <div class="bg-preset-thumb" style="background-image: url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=300&q=70');"></div>
+        <span>Nebula</span>
+      </button>
+      <button type="button" class="bg-preset-card" data-bg="starlit" data-genre="space" aria-label="Milky Way Snowy Peak">
+        <div class="bg-preset-thumb" style="background-image: url('https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=300&q=70');"></div>
+        <span>Milky Way</span>
+      </button>
+
+      <!-- City -->
+      <button type="button" class="bg-preset-card" data-bg="tokyo" data-genre="city" aria-label="Tokyo Neon Night">
+        <div class="bg-preset-thumb" style="background-image: url('https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=300&q=70');"></div>
+        <span>Tokyo</span>
+      </button>
+      <button type="button" class="bg-preset-card active" data-bg="nyc" data-genre="city" aria-label="New York Skyline Sunset">
+        <div class="bg-preset-thumb" style="background-image: url('https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?auto=format&fit=crop&w=300&q=70');"></div>
+        <span>New York</span>
+      </button>
+      <button type="button" class="bg-preset-card" data-bg="cyberpunk" data-genre="city" aria-label="Cyberpunk Rain City">
+        <div class="bg-preset-thumb" style="background-image: url('https://images.unsplash.com/photo-1514565131-fce0801e5785?auto=format&fit=crop&w=300&q=70');"></div>
+        <span>Cyberpunk</span>
+      </button>
+      <button type="button" class="bg-preset-card" data-bg="bridge" data-genre="city" aria-label="Golden Gate Fog Bridge">
+        <div class="bg-preset-thumb" style="background-image: url('https://images.unsplash.com/photo-1501594907352-04cda38ebc29?auto=format&fit=crop&w=300&q=70');"></div>
+        <span>San Francisco</span>
+      </button>
+
+      <!-- Abstract -->
+      <button type="button" class="bg-preset-card" data-bg="emerald" data-genre="abstract" aria-label="Emerald Fluid Waves">
+        <div class="bg-preset-thumb" style="background-image: url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=300&q=70');"></div>
+        <span>Emerald</span>
+      </button>
+      <button type="button" class="bg-preset-card" data-bg="obsidian" data-genre="abstract" aria-label="Dark Obsidian Waves">
+        <div class="bg-preset-thumb" style="background-image: url('https://images.unsplash.com/photo-1550684848-fac1c5b4e853?auto=format&fit=crop&w=300&q=70');"></div>
+        <span>Obsidian</span>
+      </button>
+      <button type="button" class="bg-preset-card" data-bg="pastel" data-genre="abstract" aria-label="Pastel Gradient">
+        <div class="bg-preset-thumb" style="background-image: url('https://images.unsplash.com/photo-1557683316-973673baf926?auto=format&fit=crop&w=300&q=70');"></div>
+        <span>Pastel</span>
+      </button>
+
+      <!-- Art -->
+      <button type="button" class="bg-preset-card" data-bg="sakura" data-genre="art" aria-label="Cherry Blossoms Fuji">
+        <div class="bg-preset-thumb" style="background-image: url('https://images.unsplash.com/photo-1522383225653-ed111181a951?auto=format&fit=crop&w=300&q=70');"></div>
+        <span>Sakura</span>
+      </button>
+      <button type="button" class="bg-preset-card" data-bg="sunset_clouds" data-genre="art" aria-label="Dreamy Sunset Clouds">
+        <div class="bg-preset-thumb" style="background-image: url('https://images.unsplash.com/photo-1495616811223-4d98c6e9c869?auto=format&fit=crop&w=300&q=70');"></div>
+        <span>Sky Dream</span>
+      </button>
+    </div>
+
+    <div class="bg-upload-section">
+      <input type="file" id="customBgFileInput" accept="image/*" class="visually-hidden">
+      <button type="button" id="customBgUploadBtn" class="bg-upload-btn">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="17 8 12 3 7 8"></polyline>
+          <line x1="12" y1="3" x2="12" y2="15"></line>
+        </svg>
+        <span>Upload your own photo</span>
+      </button>
+      <button type="button" id="customBgResetBtn" class="bg-reset-btn">Reset to Classic</button>
+    </div>
+  </dialog>
+
+  <!-- Download / Install Dialog for Android, iOS, Windows & Mac -->
+  <dialog id="downloadDialog" class="download-dialog" aria-labelledby="downloadDialogTitle">
+    <button type="button" class="download-close" id="downloadClose" aria-label="Close download dialog">&times;</button>
+    <div class="download-dialog-head">
+      <div class="download-badge">
+        <span class="logo-8">8</span>
+      </div>
+      <div>
+        <h2 id="downloadDialogTitle" class="download-title">Download 8search App</h2>
+        <p class="download-subtitle">Fast, standalone search for Android, iOS, Windows & Mac.</p>
+      </div>
+    </div>
+
+    <!-- Direct 1-click install button (when browser supports PWA prompt) -->
+    <div id="directInstallWrapper" class="download-direct-box">
+      <a id="directInstallBtn" class="download-primary-btn" href="/download/mac" download="8search.dmg">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        <span id="directInstallLabel">Download 8search for macOS (.dmg)</span>
+      </a>
+      <p id="directInstallNote" class="download-direct-note">Instant direct download · Standalone app · No app store needed.</p>
+    </div>
+
+    <!-- Platform selector tabs -->
+    <div class="download-tabs" role="tablist" aria-label="Select Operating System">
+      <button type="button" class="download-tab active" data-platform="mac" role="tab" aria-selected="true" aria-controls="pane-mac">
+        <span></span> macOS
+      </button>
+      <button type="button" class="download-tab" data-platform="ios" role="tab" aria-selected="false" aria-controls="pane-ios">
+        <span>📱</span> iOS
+      </button>
+      <button type="button" class="download-tab" data-platform="android" role="tab" aria-selected="false" aria-controls="pane-android">
+        <span>🤖</span> Android
+      </button>
+      <button type="button" class="download-tab" data-platform="windows" role="tab" aria-selected="false" aria-controls="pane-windows">
+        <span>🪟</span> Windows
+      </button>
+    </div>
+
+    <!-- Platform panes -->
+    <div class="download-panes">
+      <div id="pane-mac" class="download-pane active" role="tabpanel">
+        <a href="/download/mac" class="download-action-btn mac-btn" id="macDmgBtn">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Download 8search for macOS (.dmg)</span>
+        </a>
+        <p class="download-mac-tagline">✓ Native standalone app · Opens in its own window, not a browser tab</p>
+        <p class="download-first-run">
+          <strong>macOS blocked the first launch?</strong>
+          <a href="/install#macos">See the one-time fix</a>
+        </p>
+
+        <div class="download-step-list">
+          <div class="download-step">
+            <span class="step-num">1</span>
+            <div>
+              <strong>Open 8search.dmg:</strong>
+              <p>Double-click the downloaded <code>8search.dmg</code> in your Downloads.</p>
+            </div>
+          </div>
+          <div class="download-step">
+            <span class="step-num">2</span>
+            <div>
+              <strong>Run the installer:</strong>
+              <p>Double-click <strong>Install 8search.command</strong> inside the DMG. It copies the app to Applications and opens it. You can also drag <strong>8search</strong> to Applications yourself.</p>
+            </div>
+          </div>
+          <div class="download-step">
+            <span class="step-num">3</span>
+            <div>
+              <strong>Standalone App Window:</strong>
+              <p>Open 8search from Applications or your Dock. It opens in its own native app window — completely standalone with zero browser tabs!</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="mac-launch-note" role="note">
+          <strong>macOS blocked the first launch?</strong>
+          <p>
+            Apple shows that warning for apps distributed outside the App Store. It is not a virus.
+            Open <strong>System Settings</strong>, go to <strong>Privacy &amp; Security</strong>,
+            click <strong>Open Anyway</strong>, then confirm. Or run this once in Terminal:
+          </p>
+          <div class="mac-command">
+            <code id="macFixCommand">xattr -dr com.apple.quarantine /Applications/8search.app</code>
+            <button type="button" id="copyMacFixBtn" class="mac-copy-btn" aria-describedby="macFixStatus">Copy</button>
+          </div>
+          <p id="macFixStatus" class="mac-fix-status" aria-live="polite"></p>
+          <p class="mac-launch-alt">
+            Using Chrome or Edge? You can avoid the warning completely by
+            <a href="/install">installing 8search from the browser</a> instead.
+          </p>
+        </div>
+      </div>
+
+      <div id="pane-ios" class="download-pane" role="tabpanel" hidden>
+        <a href="/download/ios" class="download-action-btn ios-btn" id="iosProfileBtn">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Install 8search on iPhone / iPad (.mobileconfig)</span>
+        </a>
+        <p style="font-size:0.78rem;color:#1b7a55;font-weight:600;margin:6px 0 12px;text-align:center;">✓ Direct 1-tap Home Screen Installer for iOS</p>
+
+        <div class="download-step-list">
+          <div class="download-step">
+            <span class="step-num">1</span>
+            <div>
+              <strong>Tap "Allow":</strong>
+              <p>When iOS prompts <em>"This website is trying to download a configuration profile. Do you want to allow this?"</em>, tap <strong>Allow</strong>.</p>
+            </div>
+          </div>
+          <div class="download-step">
+            <span class="step-num">2</span>
+            <div>
+              <strong>Open Settings &rarr; Profile Downloaded:</strong>
+              <p>Open your iPhone <strong>Settings</strong> app &rarr; tap <strong>Profile Downloaded</strong> (right below your name at the top) &rarr; tap <strong>Install</strong>.</p>
+            </div>
+          </div>
+          <div class="download-step">
+            <span class="step-num">3</span>
+            <div>
+              <strong>Opens from Home Screen:</strong>
+              <p>8search is now placed on your iPhone Home Screen. Tap the icon anytime to search in its own full-screen window — zero browser tabs, same as MacBook!</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="ios-alternative-guide" style="margin-top:16px;padding-top:12px;border-top:1px dashed #e2ded4;">
+          <p style="font-size:0.78rem;font-weight:600;color:#5a554c;margin-bottom:6px;">Alternative Safari Method:</p>
+          <p style="font-size:0.75rem;color:#7c766b;margin:0 0 4px;">In Safari, you can also tap the <strong>Share</strong> button (↑) &rarr; scroll down &rarr; tap <strong>Add to Home Screen (⊕)</strong> &rarr; tap <strong>Add</strong>.</p>
+        </div>
+      </div>
+
+      <div id="pane-android" class="download-pane" role="tabpanel" hidden>
+        <a href="/download/android" class="download-action-btn android-btn" id="androidApkBtn">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Download 8search for Android (.apk)</span>
+        </a>
+        <p style="font-size:0.78rem;color:#1b7a55;font-weight:600;margin:6px 0 12px;text-align:center;">✓ Native Standalone Android App · No browser bars</p>
+
+        <div class="download-step-list">
+          <div class="download-step">
+            <span class="step-num">1</span>
+            <div>
+              <strong>Download & Tap:</strong>
+              <p>Tap the download button above. When <code>8search.apk</code> finishes, tap it to install.</p>
+            </div>
+          </div>
+          <div class="download-step">
+            <span class="step-num">2</span>
+            <div>
+              <strong>Install App:</strong>
+              <p>Confirm the install prompt on your phone (Allow from this source if prompted).</p>
+            </div>
+          </div>
+          <div class="download-step">
+            <span class="step-num">3</span>
+            <div>
+              <strong>Launch from Home Screen:</strong>
+              <p>8search opens in its own full-screen window from your Home Screen & App Drawer!</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="pane-windows" class="download-pane" role="tabpanel" hidden>
+        <a href="/download/windows" class="download-action-btn win-btn" id="winExeBtn">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Download 8search for Windows (.exe)</span>
+        </a>
+        <p style="font-size:0.78rem;color:#1b7a55;font-weight:600;margin:6px 0 12px;text-align:center;">✓ Standalone App Window · Dedicated window, zero browser tabs</p>
+
+        <div class="download-step-list">
+          <div class="download-step">
+            <span class="step-num">1</span>
+            <div>
+              <strong>Run 8search-Setup.exe:</strong>
+              <p>Double-click the downloaded setup file.</p>
+            </div>
+          </div>
+          <div class="download-step">
+            <span class="step-num">2</span>
+            <div>
+              <strong>Instant Shortcuts:</strong>
+              <p>Setup creates 8search shortcuts directly on your Desktop and Start Menu.</p>
+            </div>
+          </div>
+          <div class="download-step">
+            <span class="step-num">3</span>
+            <div>
+              <strong>Standalone App Window:</strong>
+              <p>Clicking 8search launches its own dedicated window without browser tabs or search bars.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="download-dialog-foot">
+      <a href="/install" class="download-full-guide">Full installation guide & troubleshooting &rarr;</a>
+    </div>
+  </dialog>
+
+  <!-- In-app visual search camera (Lens-style) -->
+  <div id="lensModal" class="lens-modal hidden" role="dialog" aria-modal="true" aria-labelledby="lensTitle">
+    <div class="lens-backdrop" id="lensBackdrop"></div>
+    <div class="lens-shell" role="document">
+      <header class="lens-head">
+        <div class="lens-brand">
+          <span class="lens-brand-mark">8</span>
+          <span id="lensTitle">Lens</span>
+          <span class="lens-brand-note">visual search</span>
+        </div>
+        <div class="lens-head-actions">
+          <button type="button" class="lens-icon-btn lens-icon-btn-light" id="lensUploadTop" aria-label="Upload a photo" title="Upload a photo">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 16V4"></path>
+              <path d="m7 9 5-5 5 5"></path>
+              <path d="M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"></path>
+            </svg>
+          </button>
+          <button type="button" class="lens-icon-btn lens-icon-btn-light" id="lensCloseBtn" aria-label="Close visual search" title="Close">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6 6 18"></path>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="lens-body">
+        <section class="lens-stage" aria-label="Camera preview">
+          <video id="lensVideo" playsinline muted autoplay></video>
+          <img id="lensPreview" class="lens-preview hidden" alt="Captured photo">
+          <canvas id="lensCanvas" hidden></canvas>
+
+          <div class="lens-scan-frame" id="lensScanFrame" aria-hidden="true">
+            <span class="lens-corner lens-corner-tl"></span>
+            <span class="lens-corner lens-corner-tr"></span>
+            <span class="lens-corner lens-corner-bl"></span>
+            <span class="lens-corner lens-corner-br"></span>
+            <span class="lens-scan-line"></span>
+          </div>
+
+          <div class="lens-stage-top">
+            <button type="button" class="lens-icon-btn" id="lensTorchBtn" aria-label="Turn on flashlight" title="Flashlight" hidden>
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 2h6l-1 6 3 4v10H7V12l3-4-1-6z"></path>
+                <path d="M7 12h10"></path>
+              </svg>
+            </button>
+            <button type="button" class="lens-icon-btn" id="lensSwitchBtn" aria-label="Switch camera" title="Switch camera">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 8a8 8 0 0 0-13.7-3L4 7"></path>
+                <path d="M4 3v4h4"></path>
+                <path d="M4 16a8 8 0 0 0 13.7 3L20 17"></path>
+                <path d="M20 21v-4h-4"></path>
+              </svg>
+            </button>
+          </div>
+
+          <div class="lens-status" id="lensStatus" role="status" aria-live="polite">
+            Point your camera at a QR code, a sign, or a question.
+          </div>
+          <div class="lens-progress hidden" id="lensProgress" aria-hidden="true"><span id="lensProgressBar"></span></div>
+
+          <div class="lens-camera-controls" id="lensCameraControls">
+            <button type="button" class="lens-side-btn" id="lensUploadBtn" aria-label="Choose a photo" title="Choose a photo">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+                <circle cx="8.5" cy="8.5" r="1.6"></circle>
+                <path d="m21 15-4.5-4.5L7 20"></path>
+              </svg>
+            </button>
+
+            <button type="button" class="lens-shutter" id="lensShutterBtn" aria-label="Take a photo" title="Take a photo">
+              <span class="lens-shutter-ring"></span>
+              <span class="lens-shutter-dot"></span>
+            </button>
+
+            <button type="button" class="lens-side-btn" id="lensTypeBtn" aria-label="Type instead" title="Type instead">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="6" width="18" height="12" rx="2.5"></rect>
+                <path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"></path>
+              </svg>
+            </button>
+          </div>
+
+          <div class="lens-capture-actions hidden" id="lensCaptureActions">
+            <button type="button" class="lens-action-light" id="lensRetakeBtn">Retake</button>
+            <button type="button" class="lens-action-light" id="lensNewScanBtn">New scan</button>
+          </div>
+
+          <div class="lens-camera-error hidden" id="lensCameraError">
+            <div class="lens-error-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"></path>
+                <path d="m9 13 6 6M15 13l-6 6"></path>
+              </svg>
+            </div>
+            <h3>Camera unavailable</h3>
+            <p id="lensCameraErrorText">Allow camera access, or upload a photo instead.</p>
+            <button type="button" class="lens-action-dark" id="lensErrorUploadBtn">Upload a photo</button>
+          </div>
+        </section>
+
+        <aside class="lens-panel" id="lensPanel" aria-label="Visual search results">
+          <div class="lens-panel-empty" id="lensPanelEmpty">
+            <div class="lens-empty-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"></path>
+                <circle cx="12" cy="13" r="3.4"></circle>
+              </svg>
+            </div>
+            <p class="lens-panel-kicker">8search Lens</p>
+            <h2>Point, shoot, understand.</h2>
+            <p>Scan a QR code, copy text from a page, solve a homework question, or translate a sign — all without leaving 8search.</p>
+            <ul class="lens-tips">
+              <li><span>QR</span> Open links, Wi-Fi, and contact cards</li>
+              <li><span>Text</span> Copy, listen, search, or translate</li>
+              <li><span>Solve</span> Equations and math problems with steps</li>
+            </ul>
+            <p class="lens-privacy">Photos stay in your browser. Only the text you choose to solve or translate is sent to the server.</p>
+          </div>
+          <div class="lens-result hidden" id="lensResult"></div>
+        </aside>
+      </div>
+
+      <input type="file" id="lensFileInput" accept="image/*" hidden>
+      <div class="lens-toast hidden" id="lensToast" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <!-- Floating shortcut to the AI Answer tab -->
+  <button type="button" id="askAiFab" class="ai-fab" aria-label="Ask 8search AI" title="Ask 8search AI">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+      <path d="M12 2.2c.5 4.9 2.1 7.1 8 8.3v2.2c-5.9 1.2-7.5 3.4-8 8.3h-2.2c-.5-4.9-2.1-7.1-8-8.3v-2.2c5.9-1.2 7.5-3.4 8-8.3H12z"></path>
+    </svg>
+    <span>Ask 8search AI</span>
+  </button>
+
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script defer src="vendor/jsQR.js?v=20261115-1"></script>
+  <script defer src="news.js?v=20261117-5"></script>
+  <script defer src="app.js?v=20261118-15"></script>
+  <script defer src="pwa.js?v=20261118-10"></script>
+  <script defer src="wallpaper.js?v=20261118-3"></script>
+  <script defer src="map.js?v=20261114-7"></script>
+  <script defer src="lens.js?v=20261115-3"></script>
+</body>
+</html>

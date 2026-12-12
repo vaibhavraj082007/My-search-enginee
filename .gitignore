@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+venv/
+backend/data/
+.DS_Store
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+.click_secret
+data/.click_secret
+data/*.lock
+backups/
+.env
